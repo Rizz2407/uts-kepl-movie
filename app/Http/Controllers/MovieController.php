@@ -9,7 +9,7 @@ use App\Http\Requests\StoreMovieRequest;
 
 class MovieController extends Controller
 {
-    protected $movieService;
+    protected MovieService $movieService;
 
     public function __construct(MovieService $movieService)
     {
@@ -24,7 +24,7 @@ class MovieController extends Controller
     }
 
     // DETAIL MOVIE
-    public function detail($id)
+    public function detail(int $id)
     {
         $movie = $this->movieService->getMovieById($id);
         return view('detail', compact('movie'));
@@ -56,7 +56,7 @@ class MovieController extends Controller
     }
 
     // FORM EDIT
-    public function form_edit($id)
+    public function form_edit(int $id)
     {
         $movie = $this->movieService->getMovieById($id);
         $categories = Category::all();
@@ -65,7 +65,7 @@ class MovieController extends Controller
     }
 
     // UPDATE MOVIE
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id)
     {
         $this->movieService->updateMovie($id, $request);
 
@@ -73,7 +73,7 @@ class MovieController extends Controller
     }
 
     // DELETE MOVIE
-    public function delete($id)
+    public function delete(int $id)
     {
         $this->movieService->deleteMovie($id);
 

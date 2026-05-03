@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Interfaces\MovieRepositoryInterface;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 class MovieService
 {
-    protected $movieRepo;
+    protected MovieRepositoryInterface $movieRepo;
 
     public function __construct(MovieRepositoryInterface $movieRepo)
     {
@@ -16,7 +18,7 @@ class MovieService
     }
 
     // CREATE MOVIE
-    public function createMovie($data, $file)
+    public function createMovie(array $data, UploadedFile $file)
     {
         $randomName = Str::uuid()->toString();
         $fileName = $randomName . '.' . $file->getClientOriginalExtension();
@@ -24,7 +26,7 @@ class MovieService
         $file->move(public_path('images'), $fileName);
 
         $data['foto_sampul'] = $fileName;
-
+                
         return $this->movieRepo->create($data);
     }
 
@@ -41,13 +43,13 @@ class MovieService
     }
 
     // DETAIL MOVIE
-    public function getMovieById($id)
+    public function getMovieById(int $id)
     {
         return $this->movieRepo->find($id);
     }
 
     // UPDATE MOVIE
-    public function updateMovie($id, $request)
+    public function updateMovie(int $id, Request $request)
     {
         $data = $request->all();
 
@@ -65,7 +67,7 @@ class MovieService
     }
 
     // DELETE MOVIE
-    public function deleteMovie($id)
+    public function deleteMovie(int $id)
     {
         $movie = $this->movieRepo->find($id);
 

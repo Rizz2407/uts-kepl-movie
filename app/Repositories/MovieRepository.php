@@ -7,13 +7,13 @@ use App\Interfaces\MovieRepositoryInterface;
 
 class MovieRepository implements MovieRepositoryInterface
 {
-    public function getAll($search)
+    public function getAll(?string $search = null)
     {
         $query = Movie::latest();
 
         if ($search) {
             $query->where('judul', 'like', "%$search%")
-                  ->orWhere('sinopsis', 'like', "%$search%");
+                ->orWhere('sinopsis', 'like', "%$search%");
         }
 
         return $query->paginate(6);
@@ -24,18 +24,18 @@ class MovieRepository implements MovieRepositoryInterface
         return Movie::create($data);
     }
 
-    public function find($id)
+    public function find(int $id)
     {
         return Movie::findOrFail($id);
     }
 
-    public function update($id, array $data)
+    public function update(int $id, array $data)
     {
         $movie = $this->find($id);
         return $movie->update($data);
     }
 
-    public function delete($id)
+    public function delete(int $id)
     {
         return $this->find($id)->delete();
     }
