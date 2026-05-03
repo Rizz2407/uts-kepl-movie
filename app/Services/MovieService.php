@@ -2,89 +2,78 @@
 
 namespace App\Services;
 
+use App\Interfaces\MovieRepositoryInterface;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
-use App\Interfaces\MovieRepositoryInterface;
 
 class MovieService
 {
-    protected $movieRepository;
+    protected $movieRepo;
 
-    public function __construct(MovieRepositoryInterface $movieRepository)
+    public function __construct(MovieRepositoryInterface $movieRepo)
     {
-        $this->movieRepository = $movieRepository;
+        $this->movieRepo = $movieRepo;
     }
 
+    // CREATE MOVIE
+    public function createMovie($data, $file)
+    {
+        $randomName = Str::uuid()->toString();
+        $fileName = $randomName . '.' . $file->getClientOriginalExtension();
+
+        $file->move(public_path('images'), $fileName);
+
+        $data['foto_sampul'] = $fileName;
+
+        return $this->movieRepo->create($data);
+    }
+
+    // LIST MOVIES (with search)
     public function getMovies($search = null)
     {
-        return $this->movieRepository->getMovies($search);
+        return $this->movieRepo->getAll($search);
     }
 
+    // ALL MOVIES (for data table)
+    public function getAllMovies()
+    {
+        return $this->movieRepo->getAll(null);
+    }
+
+    // DETAIL MOVIE
     public function getMovieById($id)
     {
-        return $this->movieRepository->findById($id);
+        return $this->movieRepo->find($id);
     }
 
-    public function getAllCategories()
-    {
-        return $this->movieRepository->getAllCategories();
-    }
-
-    public function getMovieData()
-    {
-        return $this->movieRepository->getMovieData();
-    }
-
-    public function storeMovie($validated, $request)
-    {
-        $fileName = Str::uuid() . '.jpg';
-
-        $request->file('foto_sampul')
-                ->move(public_path('images'), $fileName);
-
-        $validated['foto_sampul'] = $fileName;
-
-        return $this->movieRepository->create($validated);
-    }
-
+    // UPDATE MOVIE
     public function updateMovie($id, $request)
     {
-        $movie = $this->movieRepository->findById($id);
+        $data = $request->all();
 
-        $data = [
-            'judul' => $request->judul,
-            'category_id' => $request->category_id,
-            'sinopsis' => $request->sinopsis,
-            'tahun' => $request->tahun,
-            'pemain' => $request->pemain,
-        ];
-
+        // kalau ada file baru
         if ($request->hasFile('foto_sampul')) {
+            $file = $request->file('foto_sampul');
 
-            if (File::exists(public_path('images/' . $movie->foto_sampul))) {
-                File::delete(public_path('images/' . $movie->foto_sampul));
-            }
-
-            $fileName = Str::uuid() . '.' .
-                $request->file('foto_sampul')->getClientOriginalExtension();
-
-            $request->file('foto_sampul')
-                    ->move(public_path('images'), $fileName);
+            $fileName = Str::uuid()->toString() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images'), $fileName);
 
             $data['foto_sampul'] = $fileName;
         }
 
-        return $this->movieRepository->update($id, $data);
+        return $this->movieRepo->update($id, $data);
     }
 
+    // DELETE MOVIE
     public function deleteMovie($id)
     {
-        $movie = $this->movieRepository->findById($id);
+        $movie = $this->movieRepo->find($id);
 
-        if (File::exists(public_path('images/' . $movie->foto_sampul))) {
+        // hapus file gambar kalau ada
+        if ($movie->foto_sampul && File::exists(public_path('images/' . $movie->foto_sampul))) {
             File::delete(public_path('images/' . $movie->foto_sampul));
         }
 
-        return $this->movieRepository->delete($id);
+        return $this->movieRepo->delete($id);
     }
 }

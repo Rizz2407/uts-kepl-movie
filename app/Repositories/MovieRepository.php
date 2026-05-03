@@ -3,36 +3,20 @@
 namespace App\Repositories;
 
 use App\Models\Movie;
-use App\Models\Category;
 use App\Interfaces\MovieRepositoryInterface;
 
 class MovieRepository implements MovieRepositoryInterface
 {
-    public function getMovies($search = null)
+    public function getAll($search)
     {
-        $query = Movie::orderBy('id', 'desc');
+        $query = Movie::latest();
 
         if ($search) {
             $query->where('judul', 'like', "%$search%")
                   ->orWhere('sinopsis', 'like', "%$search%");
         }
 
-        return $query->paginate(6)->withQueryString();
-    }
-
-    public function findById($id)
-    {
-        return Movie::findOrFail($id);
-    }
-
-    public function getMovieData()
-    {
-        return Movie::orderBy('id', 'desc')->paginate(10);
-    }
-
-    public function getAllCategories()
-    {
-        return Category::all();
+        return $query->paginate(6);
     }
 
     public function create(array $data)
@@ -40,15 +24,19 @@ class MovieRepository implements MovieRepositoryInterface
         return Movie::create($data);
     }
 
+    public function find($id)
+    {
+        return Movie::findOrFail($id);
+    }
+
     public function update($id, array $data)
     {
-        $movie = Movie::findOrFail($id);
+        $movie = $this->find($id);
         return $movie->update($data);
     }
 
     public function delete($id)
     {
-        $movie = Movie::findOrFail($id);
-        return $movie->delete();
+        return $this->find($id)->delete();
     }
 }
