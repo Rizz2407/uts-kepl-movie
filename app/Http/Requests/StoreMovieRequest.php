@@ -24,5 +24,4 @@ class StoreMovieRequest extends FormRequest
             'foto_sampul' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
-
 }
