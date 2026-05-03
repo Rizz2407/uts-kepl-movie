@@ -2,38 +2,37 @@
 
 namespace App\Services;
 
-use App\Models\Movie;
-use App\Models\Category;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use App\Interfaces\MovieRepositoryInterface;
 
 class MovieService
 {
+    protected $movieRepository;
+
+    public function __construct(MovieRepositoryInterface $movieRepository)
+    {
+        $this->movieRepository = $movieRepository;
+    }
+
     public function getMovies($search = null)
     {
-        $query = Movie::latest();
-
-        if ($search) {
-            $query->where('judul', 'like', "%$search%")
-                ->orWhere('sinopsis', 'like', "%$search%");
-        }
-
-        return $query->paginate(6)->withQueryString();
+        return $this->movieRepository->getMovies($search);
     }
 
     public function getMovieById($id)
     {
-        return Movie::findOrFail($id);
+        return $this->movieRepository->findById($id);
     }
 
     public function getAllCategories()
     {
-        return Category::all();
+        return $this->movieRepository->getAllCategories();
     }
 
     public function getMovieData()
     {
-        return Movie::latest()->paginate(10);
+        return $this->movieRepository->getMovieData();
     }
 
     public function storeMovie($validated, $request)
@@ -43,19 +42,14 @@ class MovieService
         $request->file('foto_sampul')
                 ->move(public_path('images'), $fileName);
 
-        Movie::create([
-            'judul' => $validated['judul'],
-            'category_id' => $validated['category_id'],
-            'sinopsis' => $validated['sinopsis'],
-            'tahun' => $validated['tahun'],
-            'pemain' => $validated['pemain'],
-            'foto_sampul' => $fileName,
-        ]);
+        $validated['foto_sampul'] = $fileName;
+
+        return $this->movieRepository->create($validated);
     }
 
     public function updateMovie($id, $request)
     {
-        $movie = Movie::findOrFail($id);
+        $movie = $this->movieRepository->findById($id);
 
         $data = [
             'judul' => $request->judul,
@@ -80,17 +74,17 @@ class MovieService
             $data['foto_sampul'] = $fileName;
         }
 
-        $movie->update($data);
+        return $this->movieRepository->update($id, $data);
     }
 
     public function deleteMovie($id)
     {
-        $movie = Movie::findOrFail($id);
+        $movie = $this->movieRepository->findById($id);
 
         if (File::exists(public_path('images/' . $movie->foto_sampul))) {
             File::delete(public_path('images/' . $movie->foto_sampul));
         }
 
-        $movie->delete();
+        return $this->movieRepository->delete($id);
     }
 }
